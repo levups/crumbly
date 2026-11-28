@@ -192,9 +192,27 @@ module Crumbly
       [*nesting_names, controller_name.singularize.to_sym]
     end
 
-    # A crumb named after a model is reachable from any `breadcrumb @record` or `crumb_for(record)`.
+    # A crumb named after a model is reachable from any `breadcrumb @record` or `crumb_for(record)`. Its name is
+    # the model's `model_name.singular`, where each underscore may stand for a namespace: billing_invoice is
+    # the crumb of Billing::Invoice.
     def model_name?(name)
-      name.to_s.camelize.safe_constantize.respond_to?(:model_name)
+      model_named?(name.to_s, name.to_s.split("_"), Object)
+    end
+
+    # Only a prefix that names a module is searched further, so `settings_profile` never reads inside a
+    # Settings object.
+    def model_named?(name, words, namespace)
+      (1..words.size).any? do |count|
+        constant_name = words.first(count).join("_").camelize
+        next false unless constant_name.match?(/\A[A-Z]\w*\z/) && namespace.const_defined?(constant_name, false)
+
+        constant = namespace.const_get(constant_name, false)
+        if count == words.size
+          constant.respond_to?(:model_name) && constant.model_name.try(:singular) == name
+        else
+          constant.is_a?(Module) && model_named?(name, words.drop(count), constant)
+        end
+      end
     end
 
     def crumb_names(trail_class)

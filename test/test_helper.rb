@@ -50,6 +50,7 @@ ROUTES.draw do
   namespace :storefront do
     root "home#show"
     resources :categories, only: :show
+    resources :posts, only: [:index, :show]
     get "search", to: "search#show"
   end
 end
@@ -415,6 +416,14 @@ module Storefront
   class CategoriesController < ApplicationController
     def show
       render inline: "<% breadcrumb FICTION %>#{Admin::OrdersController::TRAIL}"
+    end
+  end
+
+  class PostsController < ApplicationController
+    def show
+      @post = POST
+      trail = "<%== breadcrumb_trail.map(&:url).join(' ') %>"
+      render inline: params[:json_ld_first] ? "<%= breadcrumb_json_ld %>\n#{trail}" : "#{trail}\n<%= breadcrumb_json_ld %>"
     end
   end
 end
