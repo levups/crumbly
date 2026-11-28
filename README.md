@@ -125,7 +125,8 @@ A crumb calls `crumb label, url = nil, parent: nil, links: []`.
 
 `url` can be a string, a record or a polymorphic array such as `[:admin, owner, :returns]`. Leave it out for a
 level without a link. A `javascript:`, `vbscript:` or `data:` URL would run a script once your layout links it,
-so Crumbly refuses it, however it is spelled (`" JavaScript:"`, `"java\tscript:"`): see
+so Crumbly refuses it, however it is spelled (`" JavaScript:"`, `"java\tscript:"`, or `"javascript&colon;"` in an
+`html_safe` string, which the browser decodes): see
 [Mistakes in development and in production](#mistakes-in-development-and-in-production).
 
 `links:` is for a level that points to more than one page. It takes extra `link(label, url)` entries, which your
@@ -285,6 +286,9 @@ module Storefront
   end
 end
 ```
+
+The levels Crumbly builds for a trail it works out get full URLs in the JSON-LD on their own, and keep paths in
+the page. Your own crumbs, `root` included, still need `_url` helpers.
 
 A relative URL raises `Crumbly::RelativeUrl` in development and test. In production it is reported to
 `Rails.error` and the page has no structured data. `Crumbly.raise_on_relative_url` changes this.

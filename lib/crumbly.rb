@@ -15,10 +15,12 @@ require_relative "crumbly/trail"
 require_relative "crumbly/json_ld"
 require_relative "crumbly/controller"
 require_relative "crumbly/view_helpers"
-require_relative "crumbly/verifier"
 require_relative "crumbly/railtie" if defined?(Rails::Railtie)
 
 module Crumbly
+  # Prism, which the verifier parses crumbs with, is only loaded by verify!: production never runs it.
+  autoload :Verifier, File.expand_path("crumbly/verifier", __dir__)
+
   class << self
     attr_writer :routes, :raise_on_unknown_crumb, :raise_on_relative_url, :raise_on_unsafe_url
 

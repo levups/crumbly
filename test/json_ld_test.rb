@@ -88,6 +88,24 @@ class JsonLdTest < IntegrationTestCase
     Crumbly.raise_on_relative_url = nil
   end
 
+  test "a trail Crumbly works out links full URLs in its JSON-LD, and paths in the page" do
+    [{}, {json_ld_first: 1}].each do |params|
+      get "/storefront/posts/5", params: params
+
+      assert_response :success
+      script, paths = response.body.split("\n").partition { _1.start_with?("<script") }
+      assert_equal ["/storefront/posts /storefront/posts/5"], paths
+      json = script.first.delete_prefix('<script type="application/ld+json">').delete_suffix("</script>")
+      assert_equal(
+        [
+          {"@type" => "ListItem", "position" => 1, "name" => "Posts", "item" => "http://www.example.com/storefront/posts"},
+          {"@type" => "ListItem", "position" => 2, "name" => "Hello", "item" => "http://www.example.com/storefront/posts/5"}
+        ],
+        JSON.parse(json)["itemListElement"]
+      )
+    end
+  end
+
   test "breadcrumb_json_ld renders a script that a label cannot close" do
     get "/storefront/search", params: {q: "</script><script>alert(1)</script>"}
 

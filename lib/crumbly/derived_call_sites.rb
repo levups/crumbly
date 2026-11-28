@@ -12,7 +12,8 @@ module Crumbly
       end
     end
 
-    BREADCRUMB_CALL = /\bbreadcrumb[ (]\s*(?<target>:\w+|@\w+)(?<arguments>[^\n%}]*)/
+    # The call ends before the tag closes, `-%>` (ERB's trim mode) included.
+    BREADCRUMB_CALL = /\bbreadcrumb[ (]\s*(?<target>:\w+|@\w+)(?<arguments>[^\n%}]*?)(?=\s*(?:-?%|\}|$))/
     VIEW_GLOB = "**/*.{erb,haml,slim,ruby}"
     FORM_CRUMBS = %w[generic_form new edit].freeze
 

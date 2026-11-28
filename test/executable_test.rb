@@ -7,6 +7,13 @@ require "tmpdir"
 class ExecutableTest < ActiveSupport::TestCase
   EXECUTABLE = File.expand_path("../exe/crumbly-convert", __dir__)
 
+  test "an app loads Prism only to verify its trails" do
+    script = 'require "crumbly"; abort "Prism at boot" if defined?(Prism); Crumbly::Verifier; abort "no Prism" unless defined?(Prism)'
+    output, status = Open3.capture2e(RbConfig.ruby, "-Ilib", "-e", script)
+
+    assert_predicate status, :success?, output
+  end
+
   test "writes the class and prints what it left out" do
     Dir.mktmpdir do |directory|
       File.write("#{directory}/breadcrumbs.rb", <<~GRETEL)

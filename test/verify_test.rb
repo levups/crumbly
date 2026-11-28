@@ -81,6 +81,22 @@ module Checked
     end
   end
 
+  class NamespacedModel < Crumbly::Trail
+    def billing_invoice(invoice)
+      crumb invoice.to_s, "/billing/invoices/#{invoice.id}"
+    end
+  end
+
+  class NotModels < Crumbly::Trail
+    def billing_settings_profile
+      crumb "Settings"
+    end
+
+    def billing_invoice_form
+      crumb "Invoice form"
+    end
+  end
+
   class CalledFromHelper < Crumbly::Trail
     def orders
       crumb "Orders", admin_orders_path
@@ -95,6 +111,17 @@ module Checked
     def collection_crumb
       archived_orders
     end
+  end
+end
+
+module Billing
+  class Invoice < Record
+  end
+
+  Settings = Object.new
+
+  class InvoiceForm < Record
+    def self.model_name = ActiveModel::Name.new(self, nil, "Invoice")
   end
 end
 
@@ -200,6 +227,11 @@ class VerifyTest < ActiveSupport::TestCase
     error = assert_raises(Crumbly::InvalidTrail) { verify(Checked::SelfCallToUnknownCrumb) }
     assert_match "Checked::SelfCallToUnknownCrumb#customer calls customer_list, which is not a crumb", error.message
     assert_match "Checked::SelfCallToUnknownCrumb#order calls orders with 1 argument, which takes 0", error.message
+  end
+
+  test "the crumb of a namespaced model is alive, named after its model_name" do
+    assert_equal [], verify(Checked::NamespacedModel)
+    assert_equal ["Checked::NotModels#billing_settings_profile", "Checked::NotModels#billing_invoice_form"], verify(Checked::NotModels)
   end
 
   private

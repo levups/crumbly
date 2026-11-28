@@ -63,10 +63,12 @@ module Crumbly
         new(helpers).send(:levels_for, target, arguments)
       end
 
-      def derive(helpers)
+      def derive(helpers, full_urls: false)
         return [] unless derive_trails?
 
-        new(helpers).send(:derived_levels)
+        trail = new(helpers)
+        trail.instance_variable_set(:@full_urls, true) if full_urls
+        trail.send(:derived_levels)
       end
     end
 
@@ -117,8 +119,9 @@ module Crumbly
 
     # A URL built from user input can run a script once a layout links it: the level keeps its label, not the link.
     def safe_url(url)
-      return url if url.start_with?("/", "https://", "http://") || !url.include?(":")
-      return url unless UNSAFE_URL_SCHEME.match?(url.gsub(IGNORED_URL_CHARACTERS, ""))
+      href = (url.html_safe? && url.include?("&")) ? decoded_attribute(url) : url
+      return url if href.start_with?("/", "https://", "http://") || !href.include?(":")
+      return url unless UNSAFE_URL_SCHEME.match?(href.gsub(IGNORED_URL_CHARACTERS, ""))
 
       exception = UnsafeUrl.new("#{self.class} links to #{url.inspect}, which a browser runs as a script: " \
                                 "check its scheme before passing it to a crumb")
@@ -126,6 +129,12 @@ module Crumbly
 
       ActiveSupport.error_reporter.report(exception, handled: true)
       nil
+    end
+
+    # link_to writes an html_safe URL into href as is, and the browser decodes its character references first:
+    # "javascript&colon;" runs too.
+    def decoded_attribute(url)
+      Loofah.html5_fragment(%(<a href="#{url.gsub('"', "&quot;")}">)).children.first["href"]
     end
 
     def levels_for(target, arguments)
@@ -277,7 +286,7 @@ module Crumbly
     # A controller without an index or show route still gets its level, without a link.
     def route_path(resources: controller.controller_name, **options)
       namespace = controller.controller_path.delete_suffix(controller.controller_name)
-      helpers.url_for(controller: "/#{namespace}#{resources}", only_path: true, **options)
+      helpers.url_for(controller: "/#{namespace}#{resources}", only_path: !@full_urls, **options)
     rescue ActionController::UrlGenerationError
       nil
     end
