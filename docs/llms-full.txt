@@ -286,6 +286,9 @@ module Storefront
 end
 ```
 
+The levels Crumbly builds for a trail it works out get full URLs in the JSON-LD on their own, and keep paths in
+the page. Your own crumbs, `root` included, still need `_url` helpers.
+
 A relative URL raises `Crumbly::RelativeUrl` in development and test. In production it is reported to
 `Rails.error` and the page has no structured data. `Crumbly.raise_on_relative_url` changes this.
 
@@ -592,7 +595,7 @@ Outside Minitest, `Crumbly.verify!` runs the same checks. It raises `Crumbly::In
 
 ### Breadcrumbs for search engines
 
-Google can show a page's trail in its results when the page describes it as schema.org structured data. Google needs absolute URLs, so use `_url` helpers in the crumbs of that namespace. They take the host from the current request.
+Google can show a page's trail in its results when the page describes it as schema.org structured data. Google needs absolute URLs, so use `_url` helpers in the crumbs of that namespace. They take the host from the current request. The levels Crumbly builds for a trail it works out get full URLs in the JSON-LD on their own, and keep paths in the page. Your own crumbs, `root` included, still need `_url` helpers.
 
 ```ruby
 module Storefront

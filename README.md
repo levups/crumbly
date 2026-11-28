@@ -286,6 +286,9 @@ module Storefront
 end
 ```
 
+The levels Crumbly builds for a trail it works out get full URLs in the JSON-LD on their own, and keep paths in
+the page. Your own crumbs, `root` included, still need `_url` helpers.
+
 A relative URL raises `Crumbly::RelativeUrl` in development and test. In production it is reported to
 `Rails.error` and the page has no structured data. `Crumbly.raise_on_relative_url` changes this.
 

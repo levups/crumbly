@@ -63,10 +63,12 @@ module Crumbly
         new(helpers).send(:levels_for, target, arguments)
       end
 
-      def derive(helpers)
+      def derive(helpers, full_urls: false)
         return [] unless derive_trails?
 
-        new(helpers).send(:derived_levels)
+        trail = new(helpers)
+        trail.instance_variable_set(:@full_urls, true) if full_urls
+        trail.send(:derived_levels)
       end
     end
 
@@ -277,7 +279,7 @@ module Crumbly
     # A controller without an index or show route still gets its level, without a link.
     def route_path(resources: controller.controller_name, **options)
       namespace = controller.controller_path.delete_suffix(controller.controller_name)
-      helpers.url_for(controller: "/#{namespace}#{resources}", only_path: true, **options)
+      helpers.url_for(controller: "/#{namespace}#{resources}", only_path: !@full_urls, **options)
     rescue ActionController::UrlGenerationError
       nil
     end
