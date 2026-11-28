@@ -204,13 +204,19 @@ module Crumbly
 
     # The four crumbs below build a derived trail; override any of them as a private method.
     def collection_crumb
-      nested_collection_crumb(controller.controller_name, route_parents)
+      parents = route_parents
+      if singular_show_location && !(parents.all?(&:record) && nesting_crumb?(parents))
+        return singular_resource_parent_crumb(parents)
+      end
+
+      nested_collection_crumb(controller.controller_name, parents)
     end
 
     def record_crumb(record)
       return crumb_for(record) if crumb_name_for(record)
 
-      crumb(record_label(record), route_path(action: "show", id: record), parent: collection_crumb)
+      url = singular_show_location || route_path(action: "show", id: record)
+      crumb(record_label(record), url, parent: collection_crumb)
     end
 
     # Kernel#to_s would label the level "#<Invoice:0x000...>".
@@ -226,6 +232,41 @@ module Crumbly
 
     def edit_record_crumb(record)
       crumb(I18n.t("crumbly.edit", default: "Edit"), parent: record_crumb(record))
+    end
+
+    def singular_show_location
+      return @singular_show_location if defined?(@singular_show_location)
+
+      @singular_show_location = (route_path(action: "show") if singular_resource?)
+    end
+
+    # A singular resource (resource :account) has no index route, and each of its show routes ends with a static
+    # segment (/account), where a plural one ends with its member key (/orders/:id, /tags/:slug).
+    def singular_resource?
+      return false if controller.action_name == "index" || controller.request.path_parameters.key?(:id)
+      return false if route_path(action: "index")
+
+      show_paths = controller._routes.routes.filter_map do |route|
+        next unless route.defaults[:controller] == controller.controller_path && route.defaults[:action] == "show"
+
+        route.path.spec.to_s.delete_suffix("(.:format)")
+      end
+      show_paths.any? && show_paths.none? { |path| path.split("/").last.to_s.match?(/[:*]/) }
+    end
+
+    def nesting_crumb?(parents)
+      self.class.crumb?([*parents.map(&:name), controller.controller_name].join("_").to_sym)
+    end
+
+    # Under a nested route (/customers/7/profile), the level above a singular resource is its parent record, or
+    # the collection of the first parent the controller didn't load.
+    def singular_resource_parent_crumb(parents)
+      return if parents.empty?
+
+      loaded_parents = parents.take_while(&:record)
+      return parent_record_crumb(parents) if loaded_parents.size == parents.size
+
+      nested_collection_crumb(parents[loaded_parents.size].name.pluralize, loaded_parents)
     end
 
     # Under a nested route (/orders/42/messages), a crumb named after the whole nesting (order_messages) is

@@ -18,7 +18,17 @@ ROUTES.draw do
     end
     resources :customers, only: :show do
       resources :returns, only: :index
+      resource :profile, only: :show
+      resource :avatar, only: :show
     end
+    resources :tags, param: :slug, only: :show
+    resources :widgets, param: :public_id, only: [:show, :new]
+    get "my_widget", to: "widgets#show"
+    get "tags/tag-:slug", to: "tags#show"
+    scope ":locale" do
+      resource :setting, only: :show
+    end
+    resource :account, only: [:show, :new, :edit]
     resources :returns, only: :index
     resources :categories
     resources :posts do
@@ -111,6 +121,28 @@ end
 class Invoice < Record
 end
 
+class Account < Record
+  def to_s
+    "My account"
+  end
+end
+
+class Profile < Record
+end
+
+class Avatar < Record
+end
+
+class Tag < Record
+  def to_s
+    "ruby"
+  end
+
+  def to_param
+    "ruby"
+  end
+end
+
 ALICE = Customer.new(id: 7, name: "Alice")
 ORDER = Order.new(id: 42, number: "2026-0042", customer: ALICE)
 BOOKS = Category.new(id: 1, name: "Books")
@@ -165,6 +197,10 @@ module Admin
 
     def sales_report
       crumb "Sales"
+    end
+
+    def customer_avatars(customer)
+      crumb "Avatars", parent: customer(customer)
     end
   end
 
@@ -271,6 +307,63 @@ module Admin
   class PaymentsController < ApplicationController
     def index
       @invoice = INVOICE
+      render inline: OrdersController::TRAIL
+    end
+  end
+
+  class AccountsController < ApplicationController
+    def show
+      @account = Account.new(id: 3)
+      render inline: OrdersController::TRAIL
+    end
+
+    def new
+      @account = Account.new
+      render inline: OrdersController::TRAIL
+    end
+
+    def edit
+      show
+    end
+  end
+
+  class ProfilesController < ApplicationController
+    def show
+      @customer = ALICE unless params[:without_customer]
+      @profile = Profile.new(id: 8)
+      render inline: OrdersController::TRAIL
+    end
+  end
+
+  class AvatarsController < ApplicationController
+    def show
+      @customer = ALICE unless params[:without_customer]
+      @avatar = Avatar.new(id: 2)
+      render inline: OrdersController::TRAIL
+    end
+  end
+
+  class WidgetsController < ApplicationController
+    def show
+      @widget = Tag.new(id: 3)
+      render inline: OrdersController::TRAIL
+    end
+
+    def new
+      render inline: OrdersController::TRAIL
+    end
+  end
+
+  class SettingsController < ApplicationController
+    def show
+      @setting = Account.new(id: 3)
+      render inline: OrdersController::TRAIL
+    end
+  end
+
+  class TagsController < ApplicationController
+    def show
+      @tag = Tag.new(id: 3)
       render inline: OrdersController::TRAIL
     end
   end
