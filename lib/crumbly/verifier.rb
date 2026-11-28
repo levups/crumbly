@@ -41,9 +41,9 @@ module Crumbly
       definition = definition_of(method)
       return unless definition
 
-      receiverless_calls(definition).each do |call|
+      calls_on_self(definition).each do |call|
         name = call.name
-        location = "#{method.source_location.first}:#{call.location.start_line}"
+        location = "#{method.source_location.first}:#{(call.message_loc || call.location).start_line}"
         if trail_class.crumb?(name)
           arity_problem = arity_problem(trail_class, name, call)
           problems << "#{trail_class}##{method.name} calls #{name} #{arity_problem} (#{location})" if arity_problem
@@ -74,9 +74,10 @@ module Crumbly
       definitions
     end
 
-    def receiverless_calls(definition)
+    # crumbly-convert writes `self.orders` when a local of the crumb is also named orders.
+    def calls_on_self(definition)
       calls = []
-      each_node(definition) { |node| calls << node if node in Prism::CallNode[receiver: nil] }
+      each_node(definition) { |node| calls << node if node in Prism::CallNode[receiver: nil | Prism::SelfNode] }
       calls
     end
 

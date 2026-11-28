@@ -57,6 +57,30 @@ module Checked
     end
   end
 
+  class SelfCall < Crumbly::Trail
+    def archived_orders
+      crumb "Archived", admin_orders_path
+    end
+
+    def order(order, archived_orders = nil)
+      crumb order.to_s, admin_order_path(order), parent: self.archived_orders
+    end
+  end
+
+  class SelfCallToUnknownCrumb < Crumbly::Trail
+    def orders
+      crumb "Orders", admin_orders_path
+    end
+
+    def customer(customer)
+      crumb customer.to_s, [:admin, customer], parent: self.customer_list # rubocop:disable Style/RedundantSelf -- the call under test
+    end
+
+    def order(order, orders = nil)
+      crumb order.to_s, admin_order_path(order), parent: self.orders(order)
+    end
+  end
+
   class NamespacedModel < Crumbly::Trail
     def billing_invoice(invoice)
       crumb invoice.to_s, "/billing/invoices/#{invoice.id}"
@@ -195,6 +219,14 @@ class VerifyTest < ActiveSupport::TestCase
       assert_equal [], verify(Checked::DeadCrumb, sources: [views])
     end
     assert_equal [], verify(Checked::CalledFromHelper)
+  end
+
+  test "a crumb called on self, as crumbly-convert writes it next to a local of the same name, is checked" do
+    assert_equal [], verify(Checked::SelfCall)
+
+    error = assert_raises(Crumbly::InvalidTrail) { verify(Checked::SelfCallToUnknownCrumb) }
+    assert_match "Checked::SelfCallToUnknownCrumb#customer calls customer_list, which is not a crumb", error.message
+    assert_match "Checked::SelfCallToUnknownCrumb#order calls orders with 1 argument, which takes 0", error.message
   end
 
   test "the crumb of a namespaced model is alive, named after its model_name" do
