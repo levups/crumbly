@@ -13,6 +13,8 @@ class DerivedCallSitesTest < ActiveSupport::TestCase
     "orders/_form.html.erb" => "<% breadcrumb :generic_form, order %>\n",
     "orders/messages.html.erb" => "<% breadcrumb :order_messages, @order %>\n",
     "customers/show.html.erb" => "<% breadcrumb :customer, @customer %>\n",
+    "invoices/index.html.erb" => "<% breadcrumb :invoices -%>\n",
+    "invoices/show.html.erb" => "<% breadcrumb :invoice, @invoice -%>\n",
     "customers/index.html.erb" => "<% breadcrumb :customers, scope: :active %>\n"
   }.freeze
 
@@ -27,6 +29,8 @@ class DerivedCallSitesTest < ActiveSupport::TestCase
 
       assert_equal [
         "customers/show.html.erb:1: breadcrumb :customer, @customer (show derives the crumb of @customer)",
+        "invoices/index.html.erb:1: breadcrumb :invoices (index derives the invoices crumb)",
+        "invoices/show.html.erb:1: breadcrumb :invoice, @invoice (show derives the crumb of @invoice)",
         "orders/_form.html.erb:1: breadcrumb :generic_form, order (only new and edit views derive a form's trail)",
         'orders/edit.html.haml:1: breadcrumb(:generic_form, @order) (edit derives "Edit" under the record)',
         "orders/index.html.erb:1: breadcrumb :orders (index derives the orders crumb)",
