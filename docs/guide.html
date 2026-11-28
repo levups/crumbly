@@ -225,7 +225,7 @@
     <section id="storefronts" aria-labelledby="storefronts-title">
       <h2 id="storefronts-title">Breadcrumbs for search engines</h2>
       <div class="prose">
-        <p>Google can show a page's trail in its results when the page describes it as schema.org structured data. Google needs absolute URLs, so use <code>_url</code> helpers in the crumbs of that namespace. They take the host from the current request.</p>
+        <p>Google can show a page's trail in its results when the page describes it as schema.org structured data. Google needs absolute URLs, so use <code>_url</code> helpers in the crumbs of that namespace. They take the host from the current request. The levels Crumbly builds for a trail it works out get full URLs in the JSON-LD on their own, and keep paths in the page. Your own crumbs, <code>root</code> included, still need <code>_url</code> helpers.</p>
 <pre><code class="language-ruby"><span class="k">module</span> <span class="nn">Storefront</span>
   <span class="k">class</span> <span class="nc">Breadcrumbs</span> <span class="o">&lt;</span> <span class="no">Crumbly</span><span class="o">::</span><span class="no">Trail</span>
     <span class="k">def</span> <span class="nf">shop</span>
