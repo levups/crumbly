@@ -125,7 +125,8 @@ A crumb calls `crumb label, url = nil, parent: nil, links: []`.
 
 `url` can be a string, a record or a polymorphic array such as `[:admin, owner, :returns]`. Leave it out for a
 level without a link. A `javascript:`, `vbscript:` or `data:` URL would run a script once your layout links it,
-so Crumbly refuses it, however it is spelled (`" JavaScript:"`, `"java\tscript:"`): see
+so Crumbly refuses it, however it is spelled (`" JavaScript:"`, `"java\tscript:"`, or `"javascript&colon;"` in an
+`html_safe` string, which the browser decodes): see
 [Mistakes in development and in production](https://github.com/levups/crumbly#mistakes-in-development-and-in-production).
 
 `links:` is for a level that points to more than one page. It takes extra `link(label, url)` entries, which your
@@ -638,7 +639,7 @@ Every error is a `Crumbly::Error`.
 | `Crumbly::MissingTrail` | A view reads the trail of a controller that has no trail class, found from its module or set with `breadcrumbs_with`. The message names the class to define. |
 | `Crumbly::InvalidTrail` | [`Crumbly.verify!`](https://levups.github.io/crumbly/guide.html#tests) found a crumb calling an unknown crumb or route helper, or a `breadcrumb :name` that no trail defines. The message lists every problem at once, and `assert_breadcrumbs_valid` turns it into a test failure. |
 | `Crumbly::RelativeUrl` | [`breadcrumb_json_ld`](https://levups.github.io/crumbly/guide.html#storefronts) found a level whose URL is not absolute. It is raised in development and test. In production it is reported to `Rails.error`, and the page has no `BreadcrumbList`. |
-| `Crumbly::UnsafeUrl` | A crumb or a `link` gets a `javascript:`, `vbscript:` or `data:` URL, which a browser would run as a script, in any case and with spaces, tabs or control characters around it. It is raised in development and test. In production it is reported to `Rails.error`, and the level keeps its label without the link. |
+| `Crumbly::UnsafeUrl` | A crumb or a `link` gets a `javascript:`, `vbscript:` or `data:` URL, which a browser would run as a script, in any case, with spaces, tabs or control characters around it, or spelled with character references (`javascript&colon;`) in an `html_safe` string. It is raised in development and test. In production it is reported to `Rails.error`, and the level keeps its label without the link. |
 
 To choose when an unknown crumb, a relative URL or an unsafe URL raises, set it in an initializer:
 
