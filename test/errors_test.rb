@@ -107,6 +107,13 @@ class ErrorsTest < ActiveSupport::TestCase
       assert_match "links to #{url.inspect}, which a browser runs as a script", error.message
     end
     assert_raises(Crumbly::UnsafeUrl) { trail_class.resolve(nil, :links, "javascript:alert(1)") }
+    # An html_safe URL reaches the href as is, where the browser decodes its character references.
+    ["javascript&#58;alert(1)", "javascript&colon;alert(1)", "java&Tab;script:alert(1)"].each do |url|
+      assert_raises(Crumbly::UnsafeUrl) { trail_class.resolve(nil, :profile, url.html_safe) }
+    end
+    ["/search?a=1&amp;b=2", "mailto:alice@example.com?subject=a&amp;b", "https://example.com/a:b&amp;c"].each do |url|
+      assert_equal url, trail_class.resolve(nil, :profile, url.html_safe).first.url
+    end
     ["/profile", "https://example.com/a:b", "mailto:alice@example.com", "/search?q=javascript:x"].each do |url|
       assert_equal url, trail_class.resolve(nil, :profile, url).first.url
     end

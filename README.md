@@ -125,7 +125,8 @@ A crumb calls `crumb label, url = nil, parent: nil, links: []`.
 
 `url` can be a string, a record or a polymorphic array such as `[:admin, owner, :returns]`. Leave it out for a
 level without a link. A `javascript:`, `vbscript:` or `data:` URL would run a script once your layout links it,
-so Crumbly refuses it, however it is spelled (`" JavaScript:"`, `"java\tscript:"`): see
+so Crumbly refuses it, however it is spelled (`" JavaScript:"`, `"java\tscript:"`, or `"javascript&colon;"` in an
+`html_safe` string, which the browser decodes): see
 [Mistakes in development and in production](#mistakes-in-development-and-in-production).
 
 `links:` is for a level that points to more than one page. It takes extra `link(label, url)` entries, which your
