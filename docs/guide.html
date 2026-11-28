@@ -173,6 +173,7 @@
         <h3>Nested routes</h3>
         <p>Under a nested route, each <code>:&lt;name&gt;_id</code> path parameter adds a parent level, outermost first. On <code>/admin/posts/5/comments</code>, the trail is Posts › Post 5 › Comments, and the post is the <code>@post</code> the controller loaded. Its level is your <code>post</code> crumb, or else its label linked to its <code>show</code> route.</p>
         <p>If the controller didn't load a parent, Crumbly doesn't query it. It skips that level and the crumb named after the nesting, and keeps the parent's collection: Posts › Comments.</p>
+        <p>A singular resource with a <code>show</code> route (<code>resource :account</code>) has no collection: its record links to that route, under its parent record when the route is nested, so the profile on <code>/admin/customers/7/profile</code> sits under its customer. A crumb named after the controller or the nesting (<code>customer_profiles</code>) still comes first.</p>
         <h3 id="derive-trails">Turning them off</h3>
         <p>To draw only the trails your views name, set <code>derive_trails false</code> in the trail class. A view that doesn't call <code>breadcrumb</code> then has no trail, as with gretel: <code>breadcrumb_trail</code> returns <code>[]</code> and <code>breadcrumb_json_ld</code> returns <code>nil</code>.</p>
 <pre><code class="language-ruby"><span class="k">module</span> <span class="nn">Admin</span>

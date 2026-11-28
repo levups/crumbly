@@ -61,6 +61,32 @@ class TrailTest < IntegrationTestCase
       "/admin/posts/5/comments/9/replies"
   end
 
+  test "a singular resource links its show route, with no collection above it" do
+    assert_trail "Home|/admin > My account|/admin/account|current", "/admin/account"
+    assert_trail "Home|/admin > New|current", "/admin/account/new"
+    assert_trail "Home|/admin > My account|/admin/account > Edit|current", "/admin/account/edit"
+    assert_trail "Home|/admin > Alice|/admin/customers/7 > Profile 8|/admin/customers/7/profile|current",
+      "/admin/customers/7/profile"
+    assert_trail "Home|/admin > Customers > Profile 8|/admin/customers/7/profile|current",
+      "/admin/customers/7/profile?without_customer=1"
+    assert_trail "Home|/admin > Alice|/admin/customers/7 > Avatars > Avatar 2|/admin/customers/7/avatar|current",
+      "/admin/customers/7/avatar"
+    assert_trail "Home|/admin > Customers > Avatar 2|/admin/customers/7/avatar|current",
+      "/admin/customers/7/avatar?without_customer=1"
+    assert_trail "Home|/admin > My account|/admin/fr/setting|current", "/admin/fr/setting"
+  end
+
+  test "a plural resource keyed by another param, without an index route, keeps its collection" do
+    get "/admin/tags/ruby"
+    assert_match "Home|/admin > Tags > ruby|", response.body
+    get "/admin/tags/tag-ruby"
+    assert_match "Home|/admin > Tags > ruby|", response.body
+
+    get "/admin/widgets/abc"
+    assert_match "Widgets > ruby|", response.body
+    assert_trail "Home|/admin > Widgets > New|current", "/admin/widgets/new"
+  end
+
   test "a parent record the controller did not load ends the trail at its collection" do
     assert_trail "Home|/admin > Posts|/admin/posts > Replies|/admin/posts/5/comments/9/replies|current",
       "/admin/posts/5/comments/9/replies?without_post=1"

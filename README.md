@@ -185,6 +185,10 @@ instead ("Post 5"), not `#<Post:0x000...>`.
 Nested routes work too. On `/admin/posts/5/comments`, the trail is Posts › Post 5 › Comments, and the post is
 the `@post` the controller loaded. If the controller didn't load it, Crumbly skips that level and keeps Posts.
 
+A singular resource with a `show` route (`resource :account`) has no collection: its record links to that route,
+under its parent record when the route is nested, so the profile on `/admin/customers/7/profile` sits under its
+customer. A crumb named after the controller or the nesting (`customer_profiles`) still comes first.
+
 To change how these trails are built, override the private methods `collection_crumb`, `record_crumb`,
 `new_record_crumb` or `edit_record_crumb` in your trail class.
 
