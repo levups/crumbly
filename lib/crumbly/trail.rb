@@ -127,7 +127,8 @@ module Crumbly
                                 "check its scheme before passing it to a crumb")
       raise exception if Crumbly.raise_on_unsafe_url?
 
-      ActiveSupport.error_reporter.report(exception, handled: true)
+      # breadcrumb_json_ld derives again, with full URLs, a trail the page has just derived and reported.
+      ActiveSupport.error_reporter.report(exception, handled: true) unless @full_urls
       nil
     end
 
@@ -189,7 +190,8 @@ module Crumbly
       exception = UnknownCrumb.new(message)
       raise exception if Crumbly.raise_on_unknown_crumb?
 
-      ActiveSupport.error_reporter.report(exception, handled: true)
+      # breadcrumb_json_ld derives again, with full URLs, a trail the page has just derived and reported.
+      ActiveSupport.error_reporter.report(exception, handled: true) unless @full_urls
       nil
     end
 

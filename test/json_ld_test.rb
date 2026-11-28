@@ -106,6 +106,25 @@ class JsonLdTest < IntegrationTestCase
     end
   end
 
+  test "a problem in a derived trail is reported once, though its JSON-LD derives it again" do
+    errors = []
+    reporter = Object.new
+    reporter.define_singleton_method(:report) { |error, **| errors << error }
+    ActiveSupport.error_reporter.subscribe(reporter)
+    Crumbly.raise_on_unsafe_url = false
+    Storefront::PostsController.breadcrumbs_with(Class.new(Crumbly::Trail) { def root = crumb("Home", "javascript:alert(1)") })
+
+    get "/storefront/posts/5"
+
+    assert_response :success
+    assert_includes response.body, '"item":"http://www.example.com/storefront/posts"'
+    assert_equal [Crumbly::UnsafeUrl], errors.map(&:class)
+  ensure
+    Storefront::PostsController.breadcrumbs_with(nil)
+    Crumbly.raise_on_unsafe_url = nil
+    ActiveSupport.error_reporter.unsubscribe(reporter)
+  end
+
   test "breadcrumb_json_ld renders a script that a label cannot close" do
     get "/storefront/search", params: {q: "</script><script>alert(1)</script>"}
 
