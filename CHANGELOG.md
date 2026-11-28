@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+## [2.3.0] — 2026-11-28
+
+Crumbly boots without loading Prism, and the trails it works out give valid JSON-LD, singular resources and namespaced models included.
+
+**Faster**
+- `require "crumbly"` no longer loads Prism: only `Crumbly.verify!` does. About 65 ms and 5 MB less per boot on Ruby 3.3 without JIT.
+
+**Fixed**
+- `breadcrumb_json_ld` gives full URLs to the levels Crumbly works out for a trail, instead of raising `Crumbly::RelativeUrl` outside production and dropping the structured data in production.
+- A singular resource with a show route (`resource :account`) links to that route, with no made-up "Accounts" level above it, and sits under its parent record when nested.
+- A `javascript:` URL spelled with character references in an `html_safe` string (`javascript&colon;`, `javascript&#58;`) is refused like any other script URL.
+- `Crumbly.verify!` no longer reports a namespaced model's crumb (`billing_invoice` for `Billing::Invoice`) as dead.
+- `Crumbly.verify!` checks crumbs called on `self` (`parent: self.orders`, as crumbly-convert writes them): they no longer count as dead, and a misspelled name or wrong argument count is reported.
+- `crumbly-convert --views` lists `breadcrumb` calls closed with `-%>`.
+
 ## [2.2.0] — 2026-11-06
 
 A trail class can turn off derived trails with `derive_trails false`, and a derived level labels a record without its own `to_s` "Invoice 12" instead of `#<Invoice:0x…>`.
@@ -86,7 +101,8 @@ tests. Replaces gretel: `crumbly-convert` turns its breadcrumbs files into Crumb
   `breadcrumb` calls a derived trail may now cover.
 - `Crumbly::Oracle.compare` draws trails with gretel and with Crumbly, from a test of an app migrating.
 
-[Unreleased]: https://github.com/levups/crumbly/compare/v2.2.0...HEAD
+[Unreleased]: https://github.com/levups/crumbly/compare/v2.3.0...HEAD
+[2.3.0]: https://github.com/levups/crumbly/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/levups/crumbly/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/levups/crumbly/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/levups/crumbly/compare/v1.1.0...v2.0.0
