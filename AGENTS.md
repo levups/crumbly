@@ -14,7 +14,7 @@ bundle exec rubocop
 bundle exec ruby [--yjit] bench/render.rb                        # render time against gretel
 ```
 
-CI also runs `ruby-head`, and every Ruby with each Gemfile. A new Rails gets a `gemfiles/rails_X_Y.gemfile` and
+CI also runs `ruby-head` and every maintained JRuby line (allowed to fail), and every Ruby with each Gemfile. A new Rails gets a `gemfiles/rails_X_Y.gemfile` and
 joins CI's `rails` matrix.
 
 ## Traps
