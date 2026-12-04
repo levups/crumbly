@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+**Changed**
+- CI tests CRuby only, every maintained version: JRuby and `ruby-head` left it.
+
 ## [2.3.0] — 2026-11-28
 
 Crumbly boots without loading Prism, and the trails it works out give valid JSON-LD, singular resources and namespaced models included.
