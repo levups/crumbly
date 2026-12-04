@@ -357,7 +357,7 @@ bundle exec ruby --yjit bench/render.rb
 
 ## How Crumbly is tested
 
-CI runs the test suite on Ruby 3.3, 3.4 and 4.0, each against Rails 8.0 and 8.1, and on `ruby-head`. The
+CI runs the test suite on Ruby 3.3, 3.4 and 4.0, each against Rails 8.0 and 8.1. The
 tests convert a sample gretel file, compare the result with the expected class line for line, then draw its trails
 with gretel and with the converted class and check that the labels and URLs match. The production paths (an unknown crumb, a relative JSON-LD URL) are tested
 as well as the raising ones.
