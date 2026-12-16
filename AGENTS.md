@@ -8,10 +8,9 @@ with `Crumbly.verify!`, and `crumbly-convert` plus `Crumbly::Oracle` to migrate 
 ## Commands
 
 ```sh
-bundle exec rake test                                            # the newest Rails (Gemfile)
-BUNDLE_GEMFILE=gemfiles/rails_8_0.gemfile bundle exec rake test  # the oldest maintained Rails
+bundle exec rake test                     # the newest Rails (Gemfile)
 bundle exec rubocop
-bundle exec ruby [--yjit] bench/render.rb                        # render time against gretel
+bundle exec ruby [--yjit] bench/render.rb # render time against gretel
 ```
 
 CI also runs every Ruby with each Gemfile. A new Rails gets a `gemfiles/rails_X_Y.gemfile` and
